@@ -250,8 +250,9 @@ EOT
 }
 
 # Output configuration strings for reference
-output "kafka_bootstrap_servers" {
-  description = "Kafka bootstrap servers for client connections"
+# Renamed to avoid conflict with kafka.tf
+output "kafka_config_bootstrap_servers" {
+  description = "Kafka bootstrap servers for client connections (from kafka_config)"
   value       = local.kafka_brokers_string
 }
 

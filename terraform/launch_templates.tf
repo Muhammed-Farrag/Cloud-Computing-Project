@@ -298,13 +298,15 @@ output "container_host_ips" {
   value       = [for instance in aws_instance.container_host : instance.private_ip]
 }
 
-output "kafka_broker_ips" {
-  description = "Private IPs of Kafka broker instances"
+# Renamed to avoid conflict with kafka.tf
+output "lt_kafka_broker_ips" {
+  description = "Private IPs of Kafka broker instances (from launch template)"
   value       = [for instance in aws_instance.kafka_broker : instance.private_ip]
 }
 
-output "zookeeper_ips" {
-  description = "Private IPs of Zookeeper instances"
+# Renamed to avoid conflict with kafka.tf
+output "lt_zookeeper_ips" {
+  description = "Private IPs of Zookeeper instances (from launch template)"
   value       = [for instance in aws_instance.zookeeper : instance.private_ip]
 }
 
@@ -313,12 +315,13 @@ output "container_host_ids" {
   value       = [for instance in aws_instance.container_host : instance.id]
 }
 
-output "kafka_broker_ids" {
-  description = "Instance IDs of Kafka brokers"
+output "lt_kafka_broker_ids" {
+  description = "Instance IDs of Kafka brokers (from launch template)"
   value       = [for instance in aws_instance.kafka_broker : instance.id]
 }
 
-output "zookeeper_ids" {
-  description = "Instance IDs of Zookeeper instances"
+output "lt_zookeeper_ids" {
+  description = "Instance IDs of Zookeeper instances (from launch template)"
   value       = [for instance in aws_instance.zookeeper : instance.id]
 }
+

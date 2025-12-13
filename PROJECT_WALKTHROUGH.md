@@ -4,6 +4,21 @@ This guide explains everything about the project implementation step by step, pe
 
 ---
 
+## 👥 Team Member Responsibilities
+
+> **Each member should read their section in `TEAM_MEMBER_GUIDE.md` for full details**
+
+| Member       | Phase 1 (Infrastructure) | Phase 2 (Microservices)  |
+| ------------ | ------------------------ | ------------------------ |
+| **Member 1** | VPC & Networking         | Docker & Deployment      |
+| **Member 2** | IAM & Security           | Base Service Integration |
+| **Member 3** | Compute & EC2            | TTS & STT Services       |
+| **Member 4** | Storage & Database       | Chat Service             |
+| **Member 5** | Lambda & Serverless      | Document Reader Service  |
+| **Member 6** | Load Balancing & Kafka   | Quiz Service             |
+
+---
+
 ## 📋 Project Overview
 
 Your project implements **Phase 1: AWS Infrastructure Layer** of a Cloud-Based Learning Platform using **Terraform** (Infrastructure as Code). The platform is designed to host AI-powered educational microservices including:
