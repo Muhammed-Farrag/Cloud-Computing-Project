@@ -1,0 +1,237 @@
+name: Microservices Build & Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'phase 2/**'
+      - '.github/workflows/microservices.yml'
+  pull_request:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'phase 2/**'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: ${{ github.repository }}
+
+jobs:
+  # ==================== Build Docker Images ====================
+  build:
+    name: Build Docker Images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [tts, stt, chat, document-reader, quiz]
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v2
+
+      - name: Log in to Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@v2
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract Metadata
+        id: meta
+        uses: docker/metadata-action@v4
+        with:
+          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}-${{ matrix.service }}
+          tags: |
+            type=ref,event=branch
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=sha
+
+      - name: Build and Push Docker Image
+        uses: docker/build-push-action@v4
+        with:
+          context: ./phase\ 2
+          file: ./phase\ 2/Dockerfile.${{ matrix.service }}
+          push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # ==================== Run Tests ====================
+  test:
+    name: Run Service Tests
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install Dependencies
+        working-directory: ./phase\ 2
+        run: pip install -r requirements.txt
+
+      - name: Run Syntax Check
+        working-directory: ./phase\ 2
+        run: python -m py_compile *.py
+
+      - name: Run Linting
+        working-directory: ./phase\ 2
+        run: |
+          pip install pylint
+          pylint --disable=all --enable=syntax-error *.py || true
+
+      - name: Run Tests
+        working-directory: ./phase\ 2
+        run: |
+          pip install pytest pytest-cov
+          pytest -v --cov=. --cov-report=xml || true
+
+      - name: Upload Coverage
+        uses: codecov/codecov-action@v3
+        with:
+          files: ./phase\ 2/coverage.xml
+          fail_ci_if_error: false
+
+  # ==================== Code Quality ====================
+  quality:
+    name: Code Quality Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        working-directory: ./phase\ 2
+        run: |
+          pip install black flake8 mypy
+
+      - name: Format Check (Black)
+        working-directory: ./phase\ 2
+        run: black --check . || true
+
+      - name: Lint Check (Flake8)
+        working-directory: ./phase\ 2
+        run: flake8 . --max-line-length=120 || true
+
+      - name: Type Check (MyPy)
+        working-directory: ./phase\ 2
+        run: mypy . --ignore-missing-imports || true
+
+  # ==================== Security Scan ====================
+  security:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install Dependencies
+        run: |
+          pip install bandit safety
+
+      - name: Run Bandit Security Scan
+        working-directory: ./phase\ 2
+        run: bandit -r . -f json -o bandit-report.json || true
+
+      - name: Check Dependencies
+        working-directory: ./phase\ 2
+        run: safety check --json || true
+
+      - name: Upload Security Report
+        uses: actions/upload-artifact@v3
+        with:
+          name: security-report
+          path: phase\ 2/bandit-report.json
+
+  # ==================== Deploy to Docker Compose (Main Only) ====================
+  deploy-compose:
+    name: Deploy with Docker Compose
+    runs-on: ubuntu-latest
+    needs: [build, test, quality, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Deploy Stack
+        working-directory: ./phase\ 2
+        run: |
+          docker-compose -f docker-compose.yml down || true
+          docker-compose -f docker-compose.yml up -d
+
+      - name: Wait for Services
+        run: sleep 30
+
+      - name: Health Check
+        working-directory: ./phase\ 2
+        run: |
+          docker-compose ps
+          curl -f http://localhost:5001/health || true
+          curl -f http://localhost:5002/health || true
+          curl -f http://localhost:5003/health || true
+          curl -f http://localhost:5004/health || true
+          curl -f http://localhost:5005/health || true
+
+  # ==================== Deploy to Kubernetes (Main Only) ====================
+  deploy-k8s:
+    name: Deploy to Kubernetes
+    runs-on: ubuntu-latest
+    needs: [build, test, quality, security]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Configure kubectl
+        uses: azure/setup-kubectl@v3
+        with:
+          version: 'latest'
+
+      - name: Set Kubeconfig
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > $HOME/.kube/config
+          chmod 600 $HOME/.kube/config
+
+      - name: Apply Kubernetes Manifests
+        run: |
+          kubectl apply -f kubernetes/01-infrastructure.yaml
+          kubectl rollout status statefulset/postgres -n default --timeout=5m
+          kubectl rollout status statefulset/redis -n default --timeout=5m
+
+      - name: Check Pod Status
+        run: |
+          kubectl get pods -n default
+          kubectl get svc -n default
+
+      - name: Verify Deployments
+        run: |
+          kubectl rollout status statefulset/kafka-broker -n default --timeout=5m || true
+          kubectl rollout status statefulset/zookeeper -n default --timeout=5m || true

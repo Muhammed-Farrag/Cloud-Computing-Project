@@ -1,0 +1,10 @@
+Flask==2.3.3
+Flask-CORS==4.0.0
+python-dotenv==1.0.0
+psycopg2-binary==2.9.7
+boto3==1.28.30
+kafka-python==2.0.2
+pydantic==2.3.0
+requests==2.31.0
+gunicorn==21.2.0
+python-json-logger==2.0.7
