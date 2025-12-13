@@ -29,13 +29,30 @@ resource "aws_security_group" "app_sg" {
 
 resource "aws_security_group" "kafka_sg" {
   name        = "kafka-sg"
+  description = "Managed by Terraform"
   vpc_id      = aws_vpc.main.id
 
-  # Kafka internal communication
+  # Kafka broker port from self (inter-broker communication)
   ingress {
     from_port   = 9092
     to_port     = 9092
     protocol    = "tcp"
     self        = true
+  }
+
+  # Allow all outbound traffic
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  tags = {
+    Name = "kafka-sg"
+  }
+
+  lifecycle {
+    create_before_destroy = true
   }
 }
