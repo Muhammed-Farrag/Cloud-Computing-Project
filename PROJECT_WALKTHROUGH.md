@@ -532,7 +532,8 @@ Cloud-Computing-Project/
 │   ├── security_groups.tf    # Security Groups
 │   ├── storage.tf            # S3 Buckets
 │   ├── rds.tf                # PostgreSQL Database
-│   └── alb.tf                # Application Load Balancer
+│   ├── alb.tf                # Application Load Balancer
+│   └── lambda.tf             # Lambda Functions (5 serverless functions)
 └── .gitignore
 ```
 
@@ -948,6 +949,70 @@ Forwards all traffic on port 80 to the target group.
 
 ---
 
+## ⚡ 10. Lambda Functions (`lambda.tf`)
+
+### What It Creates
+
+Five serverless Lambda functions for event-driven processing:
+
+| Function               | Purpose                        | Trigger    | Schedule    |
+| ---------------------- | ------------------------------ | ---------- | ----------- |
+| **document-processor** | Process uploaded documents     | S3 Event   | On upload   |
+| **cleanup-task**       | Delete old files, archive data | CloudWatch | Daily 2 AM  |
+| **kafka-monitor**      | Monitor Kafka consumer lag     | CloudWatch | Every 5 min |
+| **scaling-decision**   | Auto-scaling based on metrics  | CloudWatch | Every 5 min |
+| **audio-processor**    | Handle TTS/STT completion      | S3 Event   | On upload   |
+
+### Key Features
+
+#### 1. Document Processor
+
+```hcl
+resource "aws_lambda_function" "document_processor" {
+  function_name = "${var.project_name}-document-processor"
+  runtime       = "python3.11"
+  memory_size   = 128    # Free Tier: minimal memory
+  timeout       = 30
+  # Triggered when document uploaded to S3
+}
+```
+
+#### 2. Cleanup Task (Scheduled)
+
+```hcl
+resource "aws_cloudwatch_event_rule" "cleanup_schedule" {
+  schedule_expression = "cron(0 2 * * ? *)"  # Daily at 2 AM UTC
+}
+```
+
+#### 3. Kafka Monitor (VPC-Enabled)
+
+```hcl
+resource "aws_lambda_function" "kafka_monitor" {
+  vpc_config {
+    subnet_ids         = aws_subnet.kafka[*].id
+    security_group_ids = [aws_security_group.lambda_sg.id]
+  }
+  # Can access Kafka in private subnets
+}
+```
+
+### IAM Roles (Least Privilege)
+
+| Role                     | Permissions                                   |
+| ------------------------ | --------------------------------------------- |
+| `lambda_exec_role`       | CloudWatch Logs, VPC access                   |
+| `lambda_s3_cleanup_role` | S3 read/delete on service buckets             |
+| `lambda_scaling_role`    | CloudWatch metrics, EC2 describe, AutoScaling |
+
+### Free Tier Optimization
+
+- All functions use **128MB** memory (minimum)
+- **1 million free requests/month**
+- **400,000 GB-seconds compute/month**
+
+---
+
 ## 🚀 How to Deploy
 
 ### Prerequisites
@@ -988,16 +1053,16 @@ terraform apply -var="key_name=your-key-name"
 
 ## 📊 Requirements Mapping
 
-| Requirement       | Implementation                                                | File                                |
-| ----------------- | ------------------------------------------------------------- | ----------------------------------- |
-| **IAM Roles**     | EC2 role, Lambda role, S3 access policy                       | `iam.tf`                            |
-| **EC2 Instances** | Container hosts (3), Kafka (3), Zookeeper (3), App server (1) | `compute.tf`, `launch_templates.tf` |
-| **EBS Volumes**   | GP3 encrypted volumes attached via launch templates           | `launch_templates.tf`               |
-| **S3 Buckets**    | 6 service-isolated buckets with versioning & encryption       | `storage.tf`                        |
-| **VPC**           | 10.0.0.0/16 with 4 subnet tiers across 2 AZs                  | `vpc.tf`                            |
-| **Lambda Roles**  | Execution role with CloudWatch permissions                    | `iam.tf`                            |
-| **ELB**           | Application Load Balancer with health checks                  | `alb.tf`                            |
-| **RDS**           | PostgreSQL 15 in private subnet                               | `rds.tf`                            |
+| Requirement       | Implementation                                                 | File                                |
+| ----------------- | -------------------------------------------------------------- | ----------------------------------- |
+| **IAM Roles**     | EC2 role, Lambda roles (3), S3 access policy                   | `iam.tf`, `lambda.tf`               |
+| **EC2 Instances** | Container hosts (3), Kafka (3), Zookeeper (3), App server (1)  | `compute.tf`, `launch_templates.tf` |
+| **EBS Volumes**   | GP3 encrypted volumes attached via launch templates            | `launch_templates.tf`               |
+| **S3 Buckets**    | 6 service-isolated buckets with versioning & encryption        | `storage.tf`                        |
+| **VPC**           | 10.0.0.0/16 with 4 subnet tiers across 2 AZs                   | `vpc.tf`                            |
+| **Lambda**        | 5 functions: S3 events, cleanup, Kafka monitor, scaling, audio | `lambda.tf`                         |
+| **ELB**           | Application Load Balancer with health checks                   | `alb.tf`                            |
+| **RDS**           | PostgreSQL 15 in private subnet                                | `rds.tf`                            |
 
 ---
 
