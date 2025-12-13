@@ -298,15 +298,8 @@ output "container_host_ips" {
   value       = [for instance in aws_instance.container_host : instance.private_ip]
 }
 
-output "kafka_broker_ips" {
-  description = "Private IPs of Kafka broker instances"
-  value       = [for instance in aws_instance.kafka_broker : instance.private_ip]
-}
-
-output "zookeeper_ips" {
-  description = "Private IPs of Zookeeper instances"
-  value       = [for instance in aws_instance.zookeeper : instance.private_ip]
-}
+# Note: kafka_broker_ips and zookeeper_ips are defined in kafka.tf
+# Duplicate outputs removed to avoid conflicts
 
 output "container_host_ids" {
   description = "Instance IDs of container hosts"

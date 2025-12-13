@@ -1,6 +1,6 @@
 """
 Text-to-Speech Microservice
-Converts text to speech audio files using external API or local synthesis
+Converts text to speech audio files using AWS Polly
 Stores results in S3 and publishes events to Kafka
 """
 
@@ -8,9 +8,11 @@ import os
 import json
 import time
 from typing import Dict, Any
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
 from flask_cors import CORS
 from dotenv import load_dotenv
+import boto3
+from io import BytesIO
 
 from base_service import (
     DatabaseConnection, S3Manager, KafkaManager, ServiceConfig,
@@ -22,6 +24,20 @@ load_dotenv()
 
 app = Flask(__name__)
 CORS(app)
+
+# Initialize AWS Polly client
+try:
+    polly_client = boto3.client(
+        'polly',
+        region_name=os.getenv('AWS_REGION', 'us-east-1'),
+        aws_access_key_id=os.getenv('AWS_ACCESS_KEY_ID'),
+        aws_secret_access_key=os.getenv('AWS_SECRET_ACCESS_KEY')
+    )
+    POLLY_AVAILABLE = True
+    logger.info("AWS Polly client initialized successfully")
+except Exception as e:
+    logger.error(f"Failed to initialize Polly: {str(e)}")
+    POLLY_AVAILABLE = False
 
 # Initialize service components
 db_config = ServiceConfig.get_db_config("user_and_chat")
@@ -38,12 +54,25 @@ def initialize_service():
     """Initialize service connections"""
     global SERVICE_READY
     try:
+        # Try to connect to DB, but don't fail the service if it's unavailable
         if db:
-            db.connect()
+            try:
+                db.connect()
+                logger.info("Database connected successfully")
+            except Exception as db_error:
+                logger.warning(f"Database connection failed (non-critical): {str(db_error)}")
+        
+        # Check if Polly is available
+        if not POLLY_AVAILABLE:
+            logger.warning("AWS Polly not available, service will not work properly")
+        else:
+            logger.info("AWS Polly initialized successfully")
+        
+        # Service is ready even if DB is unavailable (TTS doesn't need DB)
         SERVICE_READY = True
-        logger.info("TTS Service initialized successfully")
+        logger.info("TTS Service initialized successfully (DB optional)")
     except Exception as e:
-        logger.error(f"Service initialization error: {str(e)}")
+        logger.error(f"Critical service initialization error: {str(e)}")
         SERVICE_READY = False
 
 
@@ -65,30 +94,45 @@ def health_check():
 @app.route("/api/tts/synthesize", methods=["POST"])
 def synthesize_speech():
     """
-    Synthesize text to speech
-    Request: { "text": "...", "voice": "en-US", "speed": 1.0 }
-    Response: { "audio_url": "s3://...", "duration_ms": 1000 }
+    Synthesize text to speech using AWS Polly
+    Request: { "text": "...", "voice": "Joanna", "speed": "Medium" }
+    Response: WAV audio file (binary) + metadata
     """
     start_time = time.time()
     
     try:
         data = request.get_json()
         text = data.get("text", "").strip()
-        voice = data.get("voice", "en-US")
-        speed = float(data.get("speed", 1.0))
+        voice = data.get("voice", "Joanna")  # AWS Polly voice name
+        engine = data.get("engine", "neural")  # neural or standard
         
         if not text:
             return jsonify({"error": "Text is required"}), 400
         
-        if not (0.5 <= speed <= 2.0):
-            return jsonify({"error": "Speed must be between 0.5 and 2.0"}), 400
+        if not POLLY_AVAILABLE:
+            return jsonify({"error": "AWS Polly not available"}), 503
         
-        # Simulate TTS synthesis (in production, use external API like Google Cloud TTS, AWS Polly)
-        duration_ms = int(len(text) * 50 / speed)  # Estimated duration
+        # Call AWS Polly for real audio synthesis
+        logger.info(f"Generating audio with Polly: voice={voice}, text_length={len(text)}")
+        response = polly_client.synthesize_speech(
+            Text=text,
+            OutputFormat='mp3',
+            VoiceId=voice,
+            Engine=engine
+        )
         
-        # Create mock audio file (in production, use actual synthesis)
-        audio_filename = f"tts-{int(time.time())}-{hash(text) % 10000}.wav"
+        # Get audio stream from Polly
+        audio_stream = response['AudioStream'].read()
+        
+        # Save to S3
+        audio_filename = f"tts-{int(time.time())}-{hash(text) % 10000}.mp3"
         s3_key = f"audio/{voice}/{audio_filename}"
+        
+        try:
+            s3_manager.upload_file(BytesIO(audio_stream), s3_key)
+            logger.info(f"Uploaded to S3: {s3_key}")
+        except Exception as e:
+            logger.warning(f"S3 upload failed: {str(e)}, but returning audio anyway")
         
         # Publish event to Kafka
         event = {
@@ -96,9 +140,8 @@ def synthesize_speech():
             "event_type": "audio.generation.completed",
             "service": "tts",
             "data": {
-                "text": text[:100],  # Log first 100 chars
+                "text": text[:100],
                 "voice": voice,
-                "duration_ms": duration_ms,
                 "s3_key": s3_key,
                 "status": "success"
             }
@@ -108,18 +151,75 @@ def synthesize_speech():
         duration = (time.time() - start_time) * 1000
         log_request("POST", "/api/tts/synthesize", 200, duration)
         
-        return jsonify({
-            "audio_url": f"s3://{s3_manager.bucket_name}/{s3_key}",
-            "duration_ms": duration_ms,
-            "s3_key": s3_key,
-            "voice": voice,
-            "timestamp": get_timestamp()
-        }), 201
+        # Return audio file directly so user can play it immediately!
+        return send_file(
+            BytesIO(audio_stream),
+            mimetype='audio/mpeg',
+            as_attachment=True,
+            download_name=audio_filename
+        ), 200
     
     except Exception as e:
         logger.error(f"TTS synthesis error: {str(e)}")
         duration = (time.time() - start_time) * 1000
         log_request("POST", "/api/tts/synthesize", 500, duration)
+        return jsonify({"error": str(e)}), 500
+
+
+@app.route("/api/tts/synthesize/stream", methods=["POST"])
+def synthesize_stream():
+    """
+    Synthesize text to speech and return metadata with download link
+    Returns JSON with audio_url for S3 access
+    """
+    start_time = time.time()
+    
+    try:
+        data = request.get_json()
+        text = data.get("text", "").strip()
+        voice = data.get("voice", "Joanna")
+        
+        if not text:
+            return jsonify({"error": "Text is required"}), 400
+        
+        if not POLLY_AVAILABLE:
+            return jsonify({"error": "AWS Polly not available"}), 503
+        
+        # Call AWS Polly
+        response = polly_client.synthesize_speech(
+            Text=text,
+            OutputFormat='mp3',
+            VoiceId=voice,
+            Engine='neural'
+        )
+        
+        audio_stream = response['AudioStream'].read()
+        audio_filename = f"tts-{int(time.time())}-{hash(text) % 10000}.mp3"
+        s3_key = f"audio/{voice}/{audio_filename}"
+        
+        # Save to S3
+        try:
+            s3_manager.upload_file(BytesIO(audio_stream), s3_key)
+        except Exception as e:
+            logger.warning(f"S3 upload failed: {str(e)}")
+        
+        duration = (time.time() - start_time) * 1000
+        log_request("POST", "/api/tts/synthesize/stream", 201, duration)
+        
+        return jsonify({
+            "success": True,
+            "audio_url": f"s3://{s3_manager.bucket_name}/{s3_key}",
+            "filename": audio_filename,
+            "s3_key": s3_key,
+            "voice": voice,
+            "text_length": len(text),
+            "timestamp": get_timestamp()
+        }), 201
+    
+    except Exception as e:
+        logger.error(f"TTS stream error: {str(e)}")
+        duration = (time.time() - start_time) * 1000
+        log_request("POST", "/api/tts/synthesize/stream", 500, duration)
         return jsonify({"error": str(e)}), 500
 
 
