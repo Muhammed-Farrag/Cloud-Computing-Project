@@ -6,18 +6,18 @@
 
 ## Team Division Overview
 
-| Member       | Phase 1 (Infrastructure) | Phase 2 (Microservices)  | Files                                                                   |
-| ------------ | ------------------------ | ------------------------ | ----------------------------------------------------------------------- |
-| **Member 1** | VPC & Networking         | Docker & Deployment      | `vpc.tf`, `docker-compose.yml`, Dockerfiles                             |
-| **Member 2** | IAM & Security           | Base Service Integration | `iam.tf`, `security_groups.tf`, `base_service.py`                       |
-| **Member 3** | Compute & EC2            | TTS & STT Services       | `compute.tf`, `launch_templates.tf`, `tts_service.py`, `stt_service.py` |
-| **Member 4** | Storage & Database       | Chat Service             | `storage.tf`, `rds.tf`, `chat_service.py`                               |
-| **Member 5** | Lambda & Serverless      | Document Reader Service  | `lambda.tf`, `lambda_functions/`, `document_reader_service.py`          |
-| **Member 6** | Load Balancing & Kafka   | Quiz Service             | `alb.tf`, `kafka.tf`, `quiz_service.py`                                 |
+| Member      | Phase 1 (Infrastructure) | Phase 2 (Microservices)  | Files                                                                   |
+| ----------- | ------------------------ | ------------------------ | ----------------------------------------------------------------------- |
+| **Stitch**  | VPC & Networking         | Docker & Deployment      | `vpc.tf`, `docker-compose.yml`, Dockerfiles                             |
+| **Marc**    | IAM & Security           | Base Service Integration | `iam.tf`, `security_groups.tf`, `base_service.py`                       |
+| **Noureen** | Compute & EC2            | TTS & STT Services       | `compute.tf`, `launch_templates.tf`, `tts_service.py`, `stt_service.py` |
+| **Nadira**  | Storage & Database       | Chat Service             | `storage.tf`, `rds.tf`, `chat_service.py`                               |
+| **Ramez**   | Lambda & Serverless      | Document Reader Service  | `lambda.tf`, `lambda_functions/`, `document_reader_service.py`          |
+| **Basant**  | Load Balancing & Kafka   | Quiz Service             | `alb.tf`, `kafka.tf`, `quiz_service.py`                                 |
 
 ---
 
-# 👤 MEMBER 1: VPC & Networking + Docker Deployment
+# 👤 Stitch: VPC & Networking + Docker Deployment
 
 ## Phase 1: Your Infrastructure Files
 
@@ -129,7 +129,7 @@ CMD ["python", "service_name.py"]
 
 ---
 
-# 👤 MEMBER 2: IAM & Security + Base Service
+# 👤 Marc: IAM & Security + Base Service
 
 ## Phase 1: Your Infrastructure Files
 
@@ -225,7 +225,7 @@ IAM Roles         ◄──────── boto3 credentials
 
 ---
 
-# 👤 MEMBER 3: Compute & EC2 + TTS/STT Services
+# 👤 Noureen: Compute & EC2 + TTS/STT Services
 
 ## Phase 1: Your Infrastructure Files
 
@@ -323,7 +323,7 @@ EC2 Container Host
 
 ---
 
-# 👤 MEMBER 4: Storage & Database + Chat Service
+# 👤 Nadira: Storage & Database + Chat Service
 
 ## Phase 1: Your Infrastructure Files
 
@@ -422,7 +422,7 @@ CREATE TABLE messages (
 
 ---
 
-# 👤 MEMBER 5: Lambda & Serverless + Document Reader
+# 👤 Ramez: Lambda & Serverless + Document Reader
 
 ## Phase 1: Your Infrastructure Files
 
@@ -517,7 +517,7 @@ CREATE TABLE notes (
 
 ---
 
-# 👤 MEMBER 6: Load Balancing & Kafka + Quiz Service
+# 👤 Basant: Load Balancing & Kafka + Quiz Service
 
 ## Phase 1: Your Infrastructure Files
 
