@@ -46,7 +46,7 @@ resource "aws_db_instance" "user_and_chat_db" {
 
   tags = {
     Name        = "user-and-chat-db"
-    Services    = "user-management,chat"
+    Services    = "user-management and chat"
     Environment = var.environment
     Project     = "CloudLearningPlatform"
   }
@@ -80,7 +80,7 @@ resource "aws_db_instance" "documents_and_quiz_db" {
 
   tags = {
     Name        = "documents-and-quiz-db"
-    Services    = "document-reader,quiz"
+    Services    = "document-reader and quiz"
     Environment = var.environment
     Project     = "CloudLearningPlatform"
   }
