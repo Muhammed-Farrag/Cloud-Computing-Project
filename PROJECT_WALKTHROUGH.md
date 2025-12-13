@@ -872,25 +872,45 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "encryption" {
 
 ### What It Creates
 
-A PostgreSQL database for all services:
+**2 PostgreSQL databases** consolidating the 4 required services for Free Tier optimization:
+
+| Database                  | Services               | Purpose                          |
+| ------------------------- | ---------------------- | -------------------------------- |
+| **user-and-chat-db**      | User Management + Chat | User auth, conversation metadata |
+| **documents-and-quiz-db** | Document Reader + Quiz | Document metadata, quiz data     |
 
 ```hcl
-resource "aws_db_instance" "main_db" {
-  identifier        = "flora-main-db"
+# Database 1: User Management & Chat Service
+resource "aws_db_instance" "user_and_chat_db" {
+  identifier        = "user-and-chat-db"
   engine            = "postgres"
   engine_version    = "15"
   instance_class    = "db.t3.micro"  # Free tier
-  allocated_storage = 20              # 20GB
+  allocated_storage = 25
+  db_name           = "usermanagement"
 
-  # Security
-  publicly_accessible  = false        # Only internal access
-  storage_encrypted    = true         # Encryption by default
+  storage_encrypted       = true
+  backup_retention_period = 1
+  publicly_accessible     = false
+}
 
-  # Network
-  db_subnet_group_name = aws_db_subnet_group.main.name
-  vpc_security_group_ids = [aws_security_group.rds_sg.id]
+# Database 2: Document Reader & Quiz Service
+resource "aws_db_instance" "documents_and_quiz_db" {
+  identifier        = "documents-and-quiz-db"
+  engine            = "postgres"
+  engine_version    = "15"
+  instance_class    = "db.t3.micro"
+  allocated_storage = 25
+  db_name           = "documentreader"
 }
 ```
+
+### Why 2 Databases Instead of 4?
+
+- **Free Tier Limit**: Only 750 hours/month for RDS (enough for ~1 db.t3.micro running 24/7)
+- **Cost Optimization**: 2 databases = 2x db.t3.micro = within budget
+- **Logical Grouping**: Related services share databases
+- **Secure Passwords**: Generated via `random_password` Terraform resource
 
 ### Database Subnet Group
 
@@ -900,8 +920,9 @@ Spans both data subnets (10.0.20.0/24, 10.0.21.0/24) for Multi-AZ capability.
 
 - **PostgreSQL 15**: Modern, stable, feature-rich
 - **Private Subnet**: No public internet exposure
-- **db.t3.micro**: Free Tier eligible (750 hours/month)
-- **Single Instance**: For development (Multi-AZ for production)
+- **db.t3.micro**: Free Tier eligible
+- **Encrypted Storage**: Data at rest protection
+- **Automated Backups**: 1-day retention period
 
 ---
 
