@@ -3,3 +3,7 @@
 *.tfstate.backup
 .terraform/
 .env
+
+# Lambda packages (generated during terraform apply)
+terraform/lambda_packages/
+*.zip
