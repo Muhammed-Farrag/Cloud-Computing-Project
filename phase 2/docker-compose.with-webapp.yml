@@ -1,0 +1,254 @@
+
+services:
+  # ===========================================================================
+  # Web Application - Central Hub
+  # ===========================================================================
+  web-app:
+    build:
+      context: ./web_app
+      dockerfile: Dockerfile
+    container_name: web-app
+    ports:
+      - "5000:5000"
+    environment:
+      - WEB_APP_PORT=5000
+      - DEBUG=False
+      - SECRET_KEY=your-secret-key-change-in-production
+      # Service URLs
+      - TTS_SERVICE_URL=http://tts-service:8001
+      - STT_SERVICE_URL=http://stt-service:8002
+      - CHAT_SERVICE_URL=http://chat-service:8003
+      - DOCUMENT_SERVICE_URL=http://document-reader-service:8004
+      - QUIZ_SERVICE_URL=http://quiz-service:8005
+    networks:
+      - cloud-learning
+    depends_on:
+      - tts-service
+      - stt-service
+      - chat-service
+      - document-reader-service
+      - quiz-service
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5000/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    volumes:
+      - ./web_app/uploads:/app/uploads
+
+  # ===========================================================================
+  # Microservices
+  # ===========================================================================
+
+  # TTS Service - Text to Speech
+  tts-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.tts
+    container_name: tts-service
+    ports:
+      - "8001:8001"
+    environment:
+      - TTS_PORT=8001
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=us-east-1
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - USER_CHAT_DB_HOST=${USER_CHAT_DB_HOST}
+      - USER_CHAT_DB_PORT=5432
+      - USER_CHAT_DB_USER=${USER_CHAT_DB_USER}
+      - USER_CHAT_DB_PASSWORD=${USER_CHAT_DB_PASSWORD}
+      - USER_CHAT_DB_NAME=usermanagement
+      - TTS_BUCKET=tts-service-storage-dev
+    networks:
+      - cloud-learning
+    depends_on:
+      - kafka
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # STT Service - Speech to Text
+  stt-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.stt
+    container_name: stt-service
+    ports:
+      - "8002:8002"
+    environment:
+      - STT_PORT=8002
+      - AWS_ACCESS_KEY_ID=${AWS_ACCESS_KEY_ID}
+      - AWS_SECRET_ACCESS_KEY=${AWS_SECRET_ACCESS_KEY}
+      - AWS_REGION=us-east-1
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - USER_CHAT_DB_HOST=${USER_CHAT_DB_HOST}
+      - USER_CHAT_DB_PORT=5432
+      - USER_CHAT_DB_USER=${USER_CHAT_DB_USER}
+      - USER_CHAT_DB_PASSWORD=${USER_CHAT_DB_PASSWORD}
+      - USER_CHAT_DB_NAME=usermanagement
+      - STT_BUCKET=stt-service-storage-dev
+    networks:
+      - cloud-learning
+    depends_on:
+      - kafka
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Chat Service
+  chat-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.chat
+    container_name: chat-service
+    ports:
+      - "8003:8003"
+    environment:
+      - CHAT_PORT=8003
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - USER_CHAT_DB_HOST=${USER_CHAT_DB_HOST}
+      - USER_CHAT_DB_PORT=5432
+      - USER_CHAT_DB_USER=${USER_CHAT_DB_USER}
+      - USER_CHAT_DB_PASSWORD=${USER_CHAT_DB_PASSWORD}
+      - USER_CHAT_DB_NAME=chatservice
+      - CHAT_BUCKET=chat-service-storage-dev
+      - AWS_REGION=us-east-1
+    networks:
+      - cloud-learning
+    depends_on:
+      - kafka
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # Document Reader Service
+  document-reader-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.document-reader
+    container_name: document-reader-service
+    ports:
+      - "8004:8004"
+    environment:
+      - DOCUMENT_READER_PORT=8004
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - DOCS_QUIZ_DB_HOST=${DOCS_QUIZ_DB_HOST}
+      - DOCS_QUIZ_DB_PORT=5432
+      - DOCS_QUIZ_DB_USER=${DOCS_QUIZ_DB_USER}
+      - DOCS_QUIZ_DB_PASSWORD=${DOCS_QUIZ_DB_PASSWORD}
+      - DOCS_QUIZ_DB_NAME=documentreader
+      - DOC_READER_BUCKET=document-reader-storage-dev
+      - AWS_REGION=us-east-1
+    networks:
+      - cloud-learning
+    depends_on:
+      - kafka
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    volumes:
+      - ./uploads:/app/uploads
+
+  # Quiz Service
+  quiz-service:
+    build:
+      context: .
+      dockerfile: Dockerfile.quiz
+    container_name: quiz-service
+    ports:
+      - "8005:8005"
+    environment:
+      - QUIZ_PORT=8005
+      - KAFKA_BOOTSTRAP_SERVERS=${KAFKA_BOOTSTRAP_SERVERS}
+      - DOCS_QUIZ_DB_HOST=${DOCS_QUIZ_DB_HOST}
+      - DOCS_QUIZ_DB_PORT=5432
+      - DOCS_QUIZ_DB_USER=${DOCS_QUIZ_DB_USER}
+      - DOCS_QUIZ_DB_PASSWORD=${DOCS_QUIZ_DB_PASSWORD}
+      - DOCS_QUIZ_DB_NAME=quizservice
+      - QUIZ_BUCKET=quiz-service-storage-dev
+      - AWS_REGION=us-east-1
+    networks:
+      - cloud-learning
+    depends_on:
+      - kafka
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8005/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+  # ===========================================================================
+  # Message Broker & Coordination
+  # ===========================================================================
+
+  # Kafka - Message Broker
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: kafka
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:29092,PLAINTEXT_HOST://kafka:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_HOST:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    ports:
+      - "9092:9092"
+    networks:
+      - cloud-learning
+    depends_on:
+      - zookeeper
+    healthcheck:
+      test: ["CMD", "kafka-broker-api-versions.sh", "--bootstrap-server=kafka:9092"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+  # Zookeeper - Kafka Coordination
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - cloud-learning
+    healthcheck:
+      test: ["CMD", "echo", "ruok", "|", "nc", "localhost", "2181"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+    restart: unless-stopped
+
+networks:
+  cloud-learning:
+    driver: bridge
+
+volumes:
+  uploads:
+    driver: local

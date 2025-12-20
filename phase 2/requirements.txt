@@ -8,5 +8,6 @@ pydantic==2.3.0
 requests==2.31.0
 gunicorn==21.2.0
 python-json-logger==2.0.7
+google-generativeai==0.3.2
 SpeechRecognition==3.10.0
 pydub==0.25.1

@@ -285,7 +285,7 @@ resource "aws_network_acl_rule" "kafka_inbound_interbroker" {
   to_port        = 9093
 }
 
-# Allow Zookeeper (2181)
+# Allow Zookeeper client port (2181)
 resource "aws_network_acl_rule" "kafka_inbound_zookeeper" {
   network_acl_id = aws_network_acl.kafka_nacl.id
   rule_number    = 130
@@ -294,6 +294,39 @@ resource "aws_network_acl_rule" "kafka_inbound_zookeeper" {
   cidr_block     = "10.0.30.0/23"  # Kafka subnets
   from_port      = 2181
   to_port        = 2181
+}
+
+# Allow Zookeeper peer communication (2888)
+resource "aws_network_acl_rule" "kafka_inbound_zookeeper_peer" {
+  network_acl_id = aws_network_acl.kafka_nacl.id
+  rule_number    = 131
+  protocol       = "tcp"
+  rule_action    = "allow"
+  cidr_block     = "10.0.30.0/23"  # Kafka subnets
+  from_port      = 2888
+  to_port        = 2888
+}
+
+# Allow Zookeeper leader election (3888)
+resource "aws_network_acl_rule" "kafka_inbound_zookeeper_election" {
+  network_acl_id = aws_network_acl.kafka_nacl.id
+  rule_number    = 132
+  protocol       = "tcp"
+  rule_action    = "allow"
+  cidr_block     = "10.0.30.0/23"  # Kafka subnets
+  from_port      = 3888
+  to_port        = 3888
+}
+
+# Allow SSH from VPC (for management)
+resource "aws_network_acl_rule" "kafka_inbound_ssh" {
+  network_acl_id = aws_network_acl.kafka_nacl.id
+  rule_number    = 135
+  protocol       = "tcp"
+  rule_action    = "allow"
+  cidr_block     = "10.0.0.0/16"  # Within VPC only
+  from_port      = 22
+  to_port        = 22
 }
 
 # Allow ephemeral ports

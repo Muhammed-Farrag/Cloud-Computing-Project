@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cloud Learning Platform</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <div class="navbar-brand">
+                <i class="fas fa-cloud"></i>
+                <h1>Cloud Learning Platform</h1>
+            </div>
+            <div class="navbar-status">
+                <span id="status-indicator" class="status-indicator">
+                    <span class="status-dot"></span>
+                    <span id="status-text">Checking services...</span>
+                </span>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <nav class="nav-menu">
+                    <button class="nav-item active" data-service="dashboard">
+                        <i class="fas fa-home"></i>
+                        <span>Dashboard</span>
+                    </button>
+                    <button class="nav-item" data-service="tts">
+                        <i class="fas fa-volume-up"></i>
+                        <span>Text-to-Speech</span>
+                    </button>
+                    <button class="nav-item" data-service="stt">
+                        <i class="fas fa-microphone"></i>
+                        <span>Speech-to-Text</span>
+                    </button>
+                    <button class="nav-item" data-service="chat">
+                        <i class="fas fa-robot"></i>
+                        <span>AI Assistant</span>
+                    </button>
+                    <button class="nav-item" data-service="documents">
+                        <i class="fas fa-file-alt"></i>
+                        <span>Documents</span>
+                    </button>
+                    <button class="nav-item" data-service="quiz">
+                        <i class="fas fa-question-circle"></i>
+                        <span>Quiz</span>
+                    </button>
+                </nav>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="content">
+                <!-- Dashboard View -->
+                <section id="dashboard-view" class="view active">
+                    <div class="section-header">
+                        <h2>Dashboard</h2>
+                        <p>Cloud Learning Platform - Central Hub for All Services</p>
+                    </div>
+                    
+                    <div class="services-grid" id="services-grid">
+                        <!-- Services loaded dynamically -->
+                    </div>
+
+                    <div class="stats-section">
+                        <h3>System Status</h3>
+                        <div class="stats-grid" id="stats-grid">
+                            <!-- Stats loaded dynamically -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TTS Service View -->
+                <section id="tts-view" class="view">
+                    <div class="section-header">
+                        <h2>🔊 Text-to-Speech Synthesis</h2>
+                        <p>Convert text to natural-sounding audio</p>
+                    </div>
+
+                    <div class="service-panel">
+                        <div class="panel-section">
+                            <label for="tts-text">Text to Synthesize:</label>
+                            <textarea id="tts-text" placeholder="Enter text to convert to speech..." rows="5"></textarea>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="tts-voice">Voice:</label>
+                                    <select id="tts-voice">
+                                        <option value="Joanna">Joanna (Female - American)</option>
+                                        <option value="Matthew">Matthew (Male - American)</option>
+                                        <option value="Salli">Salli (Female - American)</option>
+                                        <option value="Joey">Joey (Male - American)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button id="tts-synthesize-btn" class="btn btn-primary">
+                                <i class="fas fa-play"></i> Synthesize
+                            </button>
+                        </div>
+
+                        <div class="panel-section">
+                            <h4>Output</h4>
+                            <div id="tts-output" class="output-area">
+                                <p class="placeholder">Audio output will appear here...</p>
+                            </div>
+                        </div>
+
+                        <div id="tts-loading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>Synthesizing audio...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- STT Service View -->
+                <section id="stt-view" class="view">
+                    <div class="section-header">
+                        <h2>🎙️ Speech-to-Text Recognition</h2>
+                        <p>Transcribe audio files to text</p>
+                    </div>
+
+                    <div class="service-panel">
+                        <div class="panel-section">
+                            <label>Upload Audio File:</label>
+                            <div class="file-upload">
+                                <input type="file" id="stt-file" accept="audio/*" />
+                                <label for="stt-file" class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Click to upload or drag and drop</span>
+                                    <small>MP3, WAV, M4A (Max 50MB)</small>
+                                </label>
+                            </div>
+
+                            <button id="stt-transcribe-btn" class="btn btn-primary" disabled>
+                                <i class="fas fa-microphone"></i> Transcribe
+                            </button>
+                        </div>
+
+                        <div class="panel-section">
+                            <h4>Transcription Result</h4>
+                            <div id="stt-output" class="output-area">
+                                <p class="placeholder">Transcription will appear here...</p>
+                            </div>
+                        </div>
+
+                        <div id="stt-loading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>Transcribing audio...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Chat Service View -->
+                <section id="chat-view" class="view">
+                    <div class="section-header">
+                        <h2>🤖 AI Learning Assistant</h2>
+                        <p>Ask questions about your documents, request quiz generation, or get learning help</p>
+                    </div>
+
+                    <div class="service-panel">
+                        <div class="chat-container">
+                            <div class="ai-assistant-info">
+                                <i class="fas fa-robot"></i>
+                                <div>
+                                    <strong>Your AI Study Assistant</strong>
+                                    <p>I can answer questions about your uploaded documents, create quizzes, and help with your learning.</p>
+                                </div>
+                            </div>
+
+                            <div id="chat-messages" class="chat-messages">
+                                <div class="message ai-message">
+                                    <div class="message-avatar">🤖</div>
+                                    <div class="message-content">
+                                        <div class="message-sender">AI Assistant</div>
+                                        <div class="message-text">Hello! I'm your AI Learning Assistant. Upload some documents and I can help answer questions about them, or ask me to generate a quiz!</div>
+                                        <div class="message-time">Just now</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="chat-input-area">
+                                <textarea id="chat-message" placeholder="Ask me anything about your documents or request a quiz..." rows="2"></textarea>
+                                <button id="chat-send-btn" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Send
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Document Reader View -->
+                <section id="documents-view" class="view">
+                    <div class="section-header">
+                        <h2>📄 Document Reader</h2>
+                        <p>Upload and analyze documents</p>
+                    </div>
+
+                    <div class="service-panel">
+                        <div class="panel-section">
+                            <h3>Upload Document</h3>
+                            <div class="file-upload">
+                                <input type="file" id="doc-file" accept=".pdf,.txt,.docx,.doc,.pptx,.jpg,.jpeg,.png" />
+                                <label for="doc-file" class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt"></i>
+                                    <span>Click to upload or drag and drop</span>
+                                    <small>PDF, DOCX, TXT (Max 50MB)</small>
+                                </label>
+                            </div>
+
+                            <div class="form-row">
+                                <input type="text" id="doc-title" placeholder="Document title">
+                            </div>
+
+                            <button id="doc-upload-btn" class="btn btn-primary" disabled>
+                                <i class="fas fa-upload"></i> Upload Document
+                            </button>
+                        </div>
+
+                        <div class="panel-section">
+                            <h3>My Documents</h3>
+                            <div id="doc-list" class="documents-list">
+                                <p class="placeholder">No documents uploaded yet...</p>
+                            </div>
+                        </div>
+
+                        <div id="doc-loading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>Processing document...</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quiz Service View -->
+                <section id="quiz-view" class="view">
+                    <div class="section-header">
+                        <h2>❓ Quiz Generator</h2>
+                        <p>Create and take assessments</p>
+                    </div>
+
+                    <div class="service-panel">
+                        <div class="panel-section">
+                            <h3>Generate Quiz</h3>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="quiz-topic">Topic or Document:</label>
+                                    <input type="text" id="quiz-topic" placeholder="Enter topic or document ID">
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="quiz-difficulty">Difficulty:</label>
+                                    <select id="quiz-difficulty">
+                                        <option value="easy">Easy</option>
+                                        <option value="medium" selected>Medium</option>
+                                        <option value="hard">Hard</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="quiz-questions">Number of Questions:</label>
+                                    <input type="number" id="quiz-questions" min="1" max="100" value="10">
+                                </div>
+                            </div>
+
+                            <button id="quiz-generate-btn" class="btn btn-primary">
+                                <i class="fas fa-magic"></i> Generate Quiz
+                            </button>
+                        </div>
+
+                        <div class="panel-section">
+                            <h3>Available Quizzes</h3>
+                            <div id="quiz-list" class="quizzes-list">
+                                <p class="placeholder">No quizzes available...</p>
+                            </div>
+                        </div>
+
+                        <div id="quiz-taking" class="panel-section" style="display: none;">
+                            <div class="quiz-header">
+                                <button class="btn btn-secondary" onclick="backToQuizList()">
+                                    <i class="fas fa-arrow-left"></i> Back to Quizzes
+                                </button>
+                                <h3 class="quiz-title"></h3>
+                            </div>
+                            <div class="questions-container">
+                                <!-- Questions will be rendered here -->
+                            </div>
+                            <button id="quiz-submit-btn" class="btn btn-success" onclick="submitQuiz()">
+                                <i class="fas fa-check"></i> Submit Quiz
+                            </button>
+                        </div>
+
+                        <div id="quiz-loading" class="loading hidden">
+                            <div class="spinner"></div>
+                            <p>Generating quiz...</p>
+                        </div>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -91,6 +91,21 @@ def upload_document():
         
         document_id = f"doc-{int(time.time())}"
         s3_key = f"documents/{owner_id}/{document_id}/{file.filename}"
+        file_size = len(file.read())
+        file.seek(0)  # Reset file pointer
+        
+        # Save to database
+        if db:
+            query = """
+                INSERT INTO documentreader.documents 
+                (owner_user_id, document_title, document_type, file_path, file_size_bytes, processed_status)
+                VALUES (%s, %s, %s, %s, %s, %s)
+                RETURNING document_id
+            """
+            result = db.execute_query(query, (owner_id, title, file_ext[1:], s3_key, file_size, "completed"))
+            if result:
+                db_document_id = result[0][0]
+                document_id = f"doc-{db_document_id}"
         
         # In production, save file to S3
         # s3_manager.upload_file(file_path, s3_key)
@@ -105,12 +120,11 @@ def upload_document():
                 "owner_id": owner_id,
                 "title": title,
                 "filename": file.filename,
-                "size_bytes": len(file.read()),
+                "size_bytes": file_size,
                 "s3_key": s3_key,
-                "status": "processing"
+                "status": "completed"
             }
         }
-        file.seek(0)  # Reset file pointer
         kafka_manager.publish_event("document.uploaded", event)
         
         duration = (time.time() - start_time) * 1000
@@ -120,7 +134,7 @@ def upload_document():
             "document_id": document_id,
             "title": title,
             "s3_key": s3_key,
-            "status": "processing",
+            "status": "completed",
             "uploaded_at": get_timestamp()
         }), 201
     
@@ -250,16 +264,30 @@ def list_documents():
         if not user_id:
             return jsonify({"error": "User ID required"}), 400
         
-        documents = [
-            {
-                "document_id": f"doc-{i}",
-                "title": f"Document {i}",
-                "uploaded_at": get_timestamp(),
-                "pages": 10 + i,
-                "status": "processed"
-            }
-            for i in range(5)
-        ]
+        documents = []
+        
+        # Query database for user's documents
+        if db:
+            query = """
+                SELECT document_id, document_title, document_type, file_size_bytes, 
+                       page_count, upload_date, processed_status
+                FROM documentreader.documents
+                WHERE owner_user_id = %s
+                ORDER BY upload_date DESC
+            """
+            results = db.execute_query(query, (user_id,))
+            
+            if results:
+                for row in results:
+                    documents.append({
+                        "document_id": f"doc-{row[0]}",
+                        "title": row[1],
+                        "type": row[2],
+                        "size_bytes": row[3],
+                        "pages": row[4] or 0,
+                        "uploaded_at": row[5].isoformat() if row[5] else get_timestamp(),
+                        "status": row[6]
+                    })
         
         return jsonify({
             "user_id": user_id,
