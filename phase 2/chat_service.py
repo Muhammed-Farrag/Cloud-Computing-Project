@@ -26,7 +26,9 @@ app = Flask(__name__)
 CORS(app)
 
 # Initialize Gemini AI
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY", "AIzaSyAZ_qxg2GAU1Ll7zDh9LJWjNSXksaX4KUI")
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+if not GEMINI_API_KEY:
+    raise ValueError("GEMINI_API_KEY environment variable is required but not set")
 genai.configure(api_key=GEMINI_API_KEY)
 model = genai.GenerativeModel('gemini-2.5-flash-lite')
 

@@ -11,6 +11,15 @@ resource "aws_security_group" "app_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # Allow port 5000 (direct web app access - before ALB routing)
+  ingress {
+    from_port   = 5000
+    to_port     = 5000
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+    description = "Direct web app access"
+  }
+
   # Allow SSH (22) from anywhere - SO YOU CAN LOGIN
   ingress {
     from_port   = 22
@@ -61,10 +70,10 @@ resource "aws_security_group" "kafka_sg" {
 
   # Kafka broker port from self (inter-broker communication)
   ingress {
-    from_port   = 9092
-    to_port     = 9092
-    protocol    = "tcp"
-    self        = true
+    from_port = 9092
+    to_port   = 9092
+    protocol  = "tcp"
+    self      = true
   }
 
   # Kafka broker port from VPC

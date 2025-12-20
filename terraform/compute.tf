@@ -16,7 +16,7 @@ data "aws_ami" "ubuntu" {
 # We use t3.micro which is the modern Free Tier standard.
 resource "aws_instance" "app_server" {
   ami                    = data.aws_ami.ubuntu.id
-  instance_type          = "t3.micro" 
+  instance_type          = "t3.micro"
   subnet_id              = aws_subnet.public[0].id # Put in public subnet for easier access
   vpc_security_group_ids = [aws_security_group.app_sg.id, aws_security_group.kafka_sg.id]
   key_name               = var.key_name

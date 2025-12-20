@@ -237,13 +237,13 @@ resource "aws_launch_template" "zookeeper" {
 
 # EC2 Instances for Container Hosts (3 instances across 2 AZs)
 resource "aws_instance" "container_host" {
-  count                   = 3
+  count = 3
   launch_template {
     id      = aws_launch_template.container_host.id
     version = "$Latest"
   }
-  subnet_id               = aws_subnet.private[count.index % length(aws_subnet.private)].id
-  vpc_security_group_ids  = [aws_security_group.app_sg.id]
+  subnet_id              = aws_subnet.private[count.index % length(aws_subnet.private)].id
+  vpc_security_group_ids = [aws_security_group.app_sg.id]
 
   tags = {
     Name = "container-host-${count.index + 1}"
@@ -256,13 +256,13 @@ resource "aws_instance" "container_host" {
 
 # EC2 Instances for Kafka Brokers (3 instances across 2 AZs)
 resource "aws_instance" "kafka_broker" {
-  count                   = 3
+  count = 3
   launch_template {
     id      = aws_launch_template.kafka_broker.id
     version = "$Latest"
   }
-  subnet_id               = aws_subnet.kafka[count.index % length(aws_subnet.kafka)].id
-  vpc_security_group_ids  = [aws_security_group.kafka_sg.id]
+  subnet_id              = aws_subnet.kafka[count.index % length(aws_subnet.kafka)].id
+  vpc_security_group_ids = [aws_security_group.kafka_sg.id]
 
   tags = {
     Name = "kafka-broker-${count.index + 1}"
@@ -275,13 +275,13 @@ resource "aws_instance" "kafka_broker" {
 
 # EC2 Instances for Zookeeper (3 instances across 2 AZs)
 resource "aws_instance" "zookeeper" {
-  count                   = 3
+  count = 3
   launch_template {
     id      = aws_launch_template.zookeeper.id
     version = "$Latest"
   }
-  subnet_id               = aws_subnet.kafka[count.index % length(aws_subnet.kafka)].id
-  vpc_security_group_ids  = [aws_security_group.kafka_sg.id]
+  subnet_id              = aws_subnet.kafka[count.index % length(aws_subnet.kafka)].id
+  vpc_security_group_ids = [aws_security_group.kafka_sg.id]
 
   tags = {
     Name = "zookeeper-${count.index + 1}"

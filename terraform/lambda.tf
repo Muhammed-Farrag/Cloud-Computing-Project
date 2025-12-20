@@ -58,23 +58,23 @@ data "archive_file" "audio_processor_zip" {
 resource "aws_lambda_function" "document_processor" {
   function_name = "${var.project_name}-document-processor"
   description   = "Processes documents uploaded to S3, triggers text extraction"
-  
+
   filename         = data.archive_file.document_processor_zip.output_path
   source_code_hash = data.archive_file.document_processor_zip.output_base64sha256
-  
+
   handler = "document_processor.handler"
   runtime = "python3.11"
-  
+
   role = aws_iam_role.lambda_exec_role.arn
-  
+
   # Free Tier: 1M requests/month, 400,000 GB-seconds compute
-  memory_size = 128  # Minimum memory (MB) - cost effective
-  timeout     = 30   # 30 seconds timeout
-  
+  memory_size = 128 # Minimum memory (MB) - cost effective
+  timeout     = 30  # 30 seconds timeout
+
   environment {
     variables = {
-      ENVIRONMENT    = var.environment
-      PROJECT_NAME   = var.project_name
+      ENVIRONMENT  = var.environment
+      PROJECT_NAME = var.project_name
       # Reference to document reader bucket
       DOCUMENT_BUCKET = "document-reader-storage-${var.environment}"
     }
@@ -105,27 +105,27 @@ resource "aws_lambda_permission" "s3_document_trigger" {
 resource "aws_lambda_function" "cleanup_task" {
   function_name = "${var.project_name}-cleanup-task"
   description   = "Scheduled cleanup of old files and data archival"
-  
+
   filename         = data.archive_file.cleanup_task_zip.output_path
   source_code_hash = data.archive_file.cleanup_task_zip.output_base64sha256
-  
+
   handler = "cleanup_task.handler"
   runtime = "python3.11"
-  
+
   role = aws_iam_role.lambda_s3_cleanup_role.arn
-  
+
   memory_size = 128
-  timeout     = 300  # 5 minutes for cleanup operations
-  
+  timeout     = 300 # 5 minutes for cleanup operations
+
   environment {
     variables = {
-      ENVIRONMENT       = var.environment
-      RETENTION_DAYS    = "30"  # Delete files older than 30 days
-      TTS_BUCKET        = "tts-service-storage-${var.environment}"
-      STT_BUCKET        = "stt-service-storage-${var.environment}"
-      CHAT_BUCKET       = "chat-service-storage-${var.environment}"
-      DOCUMENT_BUCKET   = "document-reader-storage-${var.environment}"
-      QUIZ_BUCKET       = "quiz-service-storage-${var.environment}"
+      ENVIRONMENT     = var.environment
+      RETENTION_DAYS  = "30" # Delete files older than 30 days
+      TTS_BUCKET      = "tts-service-storage-${var.environment}"
+      STT_BUCKET      = "stt-service-storage-${var.environment}"
+      CHAT_BUCKET     = "chat-service-storage-${var.environment}"
+      DOCUMENT_BUCKET = "document-reader-storage-${var.environment}"
+      QUIZ_BUCKET     = "quiz-service-storage-${var.environment}"
     }
   }
 
@@ -140,8 +140,8 @@ resource "aws_lambda_function" "cleanup_task" {
 resource "aws_cloudwatch_event_rule" "cleanup_schedule" {
   name                = "${var.project_name}-cleanup-schedule"
   description         = "Triggers cleanup Lambda daily"
-  schedule_expression = "cron(0 2 * * ? *)"  # Daily at 2:00 AM UTC
-  
+  schedule_expression = "cron(0 2 * * ? *)" # Daily at 2:00 AM UTC
+
   tags = {
     Name    = "${var.project_name}-cleanup-schedule"
     Purpose = "Lambda Scheduler"
@@ -171,29 +171,29 @@ resource "aws_lambda_permission" "allow_cloudwatch_cleanup" {
 resource "aws_lambda_function" "kafka_monitor" {
   function_name = "${var.project_name}-kafka-monitor"
   description   = "Monitors Kafka consumer lag and sends alerts"
-  
+
   filename         = data.archive_file.kafka_monitor_zip.output_path
   source_code_hash = data.archive_file.kafka_monitor_zip.output_base64sha256
-  
+
   handler = "kafka_monitor.handler"
   runtime = "python3.11"
-  
+
   role = aws_iam_role.lambda_exec_role.arn
-  
+
   memory_size = 128
   timeout     = 60
-  
+
   # VPC Configuration - Kafka is in private subnets
   vpc_config {
     subnet_ids         = aws_subnet.kafka[*].id
     security_group_ids = [aws_security_group.lambda_sg.id]
   }
-  
+
   environment {
     variables = {
       ENVIRONMENT     = var.environment
       KAFKA_BROKERS   = join(",", [for i in range(3) : "kafka-broker-${i + 1}:9092"])
-      ALERT_THRESHOLD = "1000"  # Alert if lag exceeds 1000 messages
+      ALERT_THRESHOLD = "1000" # Alert if lag exceeds 1000 messages
     }
   }
 
@@ -202,7 +202,7 @@ resource "aws_lambda_function" "kafka_monitor" {
     Service = "monitoring"
     Purpose = "Kafka Monitoring"
   }
-  
+
   depends_on = [aws_iam_role_policy_attachment.lambda_vpc_access]
 }
 
@@ -211,7 +211,7 @@ resource "aws_cloudwatch_event_rule" "kafka_monitor_schedule" {
   name                = "${var.project_name}-kafka-monitor-schedule"
   description         = "Triggers Kafka monitor Lambda every 5 minutes"
   schedule_expression = "rate(5 minutes)"
-  
+
   tags = {
     Name    = "${var.project_name}-kafka-monitor-schedule"
     Purpose = "Lambda Scheduler"
@@ -241,25 +241,25 @@ resource "aws_lambda_permission" "allow_cloudwatch_kafka_monitor" {
 resource "aws_lambda_function" "scaling_decision" {
   function_name = "${var.project_name}-scaling-decision"
   description   = "Analyzes metrics and triggers auto-scaling actions"
-  
+
   filename         = data.archive_file.scaling_decision_zip.output_path
   source_code_hash = data.archive_file.scaling_decision_zip.output_base64sha256
-  
+
   handler = "scaling_decision.handler"
   runtime = "python3.11"
-  
+
   role = aws_iam_role.lambda_scaling_role.arn
-  
+
   memory_size = 128
   timeout     = 60
-  
+
   environment {
     variables = {
-      ENVIRONMENT         = var.environment
-      CPU_SCALE_UP        = "80"   # Scale up at 80% CPU
-      CPU_SCALE_DOWN      = "30"   # Scale down at 30% CPU
-      MIN_INSTANCES       = "1"
-      MAX_INSTANCES       = "3"    # Limited for Free Tier
+      ENVIRONMENT    = var.environment
+      CPU_SCALE_UP   = "80" # Scale up at 80% CPU
+      CPU_SCALE_DOWN = "30" # Scale down at 30% CPU
+      MIN_INSTANCES  = "1"
+      MAX_INSTANCES  = "3" # Limited for Free Tier
     }
   }
 
@@ -275,7 +275,7 @@ resource "aws_cloudwatch_event_rule" "scaling_schedule" {
   name                = "${var.project_name}-scaling-schedule"
   description         = "Triggers scaling decision Lambda every 5 minutes"
   schedule_expression = "rate(5 minutes)"
-  
+
   tags = {
     Name    = "${var.project_name}-scaling-schedule"
     Purpose = "Lambda Scheduler"
@@ -305,18 +305,18 @@ resource "aws_lambda_permission" "allow_cloudwatch_scaling" {
 resource "aws_lambda_function" "audio_processor" {
   function_name = "${var.project_name}-audio-processor"
   description   = "Handles audio file processing completion notifications"
-  
+
   filename         = data.archive_file.audio_processor_zip.output_path
   source_code_hash = data.archive_file.audio_processor_zip.output_base64sha256
-  
+
   handler = "audio_processor.handler"
   runtime = "python3.11"
-  
+
   role = aws_iam_role.lambda_exec_role.arn
-  
+
   memory_size = 128
   timeout     = 30
-  
+
   environment {
     variables = {
       ENVIRONMENT = var.environment
@@ -359,7 +359,7 @@ resource "aws_security_group" "lambda_sg" {
   name        = "lambda-sg"
   description = "Security group for Lambda functions in VPC"
   vpc_id      = aws_vpc.main.id
-  
+
   # Allow outbound to Kafka
   egress {
     from_port   = 9092
@@ -367,7 +367,7 @@ resource "aws_security_group" "lambda_sg" {
     protocol    = "tcp"
     cidr_blocks = ["10.0.0.0/16"]
   }
-  
+
   # Allow all outbound (for internet access via NAT)
   egress {
     from_port   = 0
@@ -375,7 +375,7 @@ resource "aws_security_group" "lambda_sg" {
     protocol    = "-1"
     cidr_blocks = ["0.0.0.0/0"]
   }
-  
+
   tags = {
     Name = "lambda-security-group"
   }
@@ -384,12 +384,12 @@ resource "aws_security_group" "lambda_sg" {
 # IAM Role for S3 Cleanup Lambda
 resource "aws_iam_role" "lambda_s3_cleanup_role" {
   name = "lambda_s3_cleanup_role"
-  
+
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Action = "sts:AssumeRole"
-      Effect = "Allow"
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
@@ -398,7 +398,7 @@ resource "aws_iam_role" "lambda_s3_cleanup_role" {
 # Policy for S3 cleanup operations
 resource "aws_iam_policy" "lambda_s3_cleanup_policy" {
   name = "lambda_s3_cleanup_policy"
-  
+
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -437,12 +437,12 @@ resource "aws_iam_role_policy_attachment" "lambda_s3_cleanup_attach" {
 # IAM Role for Scaling Lambda
 resource "aws_iam_role" "lambda_scaling_role" {
   name = "lambda_scaling_role"
-  
+
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{
-      Action = "sts:AssumeRole"
-      Effect = "Allow"
+      Action    = "sts:AssumeRole"
+      Effect    = "Allow"
       Principal = { Service = "lambda.amazonaws.com" }
     }]
   })
@@ -451,7 +451,7 @@ resource "aws_iam_role" "lambda_scaling_role" {
 # Policy for scaling operations
 resource "aws_iam_policy" "lambda_scaling_policy" {
   name = "lambda_scaling_policy"
-  
+
   policy = jsonencode({
     Version = "2012-10-17"
     Statement = [

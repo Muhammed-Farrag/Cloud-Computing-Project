@@ -45,7 +45,7 @@ resource "aws_network_acl_rule" "public_inbound_ssh" {
   rule_number    = 120
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "0.0.0.0/0"  # Restrict to known IPs in production
+  cidr_block     = "0.0.0.0/0" # Restrict to known IPs in production
   from_port      = 22
   to_port        = 22
 }
@@ -106,7 +106,7 @@ resource "aws_network_acl_rule" "private_app_inbound_from_alb" {
   rule_number    = 100
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.1.0/24"  # Public subnet 1
+  cidr_block     = "10.0.1.0/24" # Public subnet 1
   from_port      = 1024
   to_port        = 65535
 }
@@ -116,7 +116,7 @@ resource "aws_network_acl_rule" "private_app_inbound_from_alb_2" {
   rule_number    = 110
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.2.0/24"  # Public subnet 2
+  cidr_block     = "10.0.2.0/24" # Public subnet 2
   from_port      = 1024
   to_port        = 65535
 }
@@ -127,7 +127,7 @@ resource "aws_network_acl_rule" "private_app_inbound_service_ports" {
   rule_number    = 120
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.0.0/16"  # Entire VPC
+  cidr_block     = "10.0.0.0/16" # Entire VPC
   from_port      = 8000
   to_port        = 9000
 }
@@ -138,7 +138,7 @@ resource "aws_network_acl_rule" "private_app_inbound_ssh" {
   rule_number    = 130
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.0.0/16"  # Within VPC only
+  cidr_block     = "10.0.0.0/16" # Within VPC only
   from_port      = 22
   to_port        = 22
 }
@@ -199,7 +199,7 @@ resource "aws_network_acl_rule" "data_inbound_postgres_app1" {
   rule_number    = 100
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.10.0/24"  # Private subnet 1
+  cidr_block     = "10.0.10.0/24" # Private subnet 1
   from_port      = 5432
   to_port        = 5432
 }
@@ -209,7 +209,7 @@ resource "aws_network_acl_rule" "data_inbound_postgres_app2" {
   rule_number    = 110
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.11.0/24"  # Private subnet 2
+  cidr_block     = "10.0.11.0/24" # Private subnet 2
   from_port      = 5432
   to_port        = 5432
 }
@@ -259,7 +259,7 @@ resource "aws_network_acl_rule" "kafka_inbound_broker_app1" {
   rule_number    = 100
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.10.0/24"  # Private subnet 1
+  cidr_block     = "10.0.10.0/24" # Private subnet 1
   from_port      = 9092
   to_port        = 9092
 }
@@ -269,7 +269,7 @@ resource "aws_network_acl_rule" "kafka_inbound_broker_app2" {
   rule_number    = 110
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.11.0/24"  # Private subnet 2
+  cidr_block     = "10.0.11.0/24" # Private subnet 2
   from_port      = 9092
   to_port        = 9092
 }
@@ -280,7 +280,7 @@ resource "aws_network_acl_rule" "kafka_inbound_interbroker" {
   rule_number    = 120
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.30.0/23"  # Kafka subnets
+  cidr_block     = "10.0.30.0/23" # Kafka subnets
   from_port      = 9093
   to_port        = 9093
 }
@@ -291,7 +291,7 @@ resource "aws_network_acl_rule" "kafka_inbound_zookeeper" {
   rule_number    = 130
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.30.0/23"  # Kafka subnets
+  cidr_block     = "10.0.30.0/23" # Kafka subnets
   from_port      = 2181
   to_port        = 2181
 }
@@ -302,7 +302,7 @@ resource "aws_network_acl_rule" "kafka_inbound_zookeeper_peer" {
   rule_number    = 131
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.30.0/23"  # Kafka subnets
+  cidr_block     = "10.0.30.0/23" # Kafka subnets
   from_port      = 2888
   to_port        = 2888
 }
@@ -313,7 +313,7 @@ resource "aws_network_acl_rule" "kafka_inbound_zookeeper_election" {
   rule_number    = 132
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.30.0/23"  # Kafka subnets
+  cidr_block     = "10.0.30.0/23" # Kafka subnets
   from_port      = 3888
   to_port        = 3888
 }
@@ -324,7 +324,7 @@ resource "aws_network_acl_rule" "kafka_inbound_ssh" {
   rule_number    = 135
   protocol       = "tcp"
   rule_action    = "allow"
-  cidr_block     = "10.0.0.0/16"  # Within VPC only
+  cidr_block     = "10.0.0.0/16" # Within VPC only
   from_port      = 22
   to_port        = 22
 }

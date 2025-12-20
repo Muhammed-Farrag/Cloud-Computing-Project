@@ -14,7 +14,7 @@ resource "aws_s3_bucket" "service_buckets" {
   bucket   = "${each.key}-${var.environment}-${random_id.bucket_suffix.hex}"
 
   tags = {
-    Name = "${each.key}"
+    Name    = "${each.key}"
     Service = each.key
   }
 }
@@ -32,14 +32,27 @@ resource "aws_s3_bucket_versioning" "versioning" {
   }
 }
 
-# Requirement: Encryption [cite: 56]
+# Requirement: Encryption [cite: 56] - PHASE 3: KMS encryption with service-specific keys
 resource "aws_s3_bucket_server_side_encryption_configuration" "encryption" {
   for_each = aws_s3_bucket.service_buckets
   bucket   = each.value.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      sse_algorithm = "aws:kms"
+      kms_master_key_id = lookup(
+        {
+          "tts-service-storage"     = aws_kms_key.tts_s3.arn
+          "stt-service-storage"     = aws_kms_key.stt_s3.arn
+          "chat-service-storage"    = aws_kms_key.chat_s3.arn
+          "document-reader-storage" = aws_kms_key.document_reader_s3.arn
+          "quiz-service-storage"    = aws_kms_key.quiz_s3.arn
+          "shared-assets"           = aws_kms_key.shared_assets.arn
+        },
+        each.key,
+        aws_kms_key.shared_assets.arn # Fallback
+      )
     }
+    bucket_key_enabled = true # Enable S3 Bucket Keys for cost optimization
   }
 }
 

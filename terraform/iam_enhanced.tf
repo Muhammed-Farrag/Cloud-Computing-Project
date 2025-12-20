@@ -125,9 +125,9 @@ resource "aws_iam_group_policy" "developer_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "S3Access"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "S3Access"
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject",
@@ -139,9 +139,9 @@ resource "aws_iam_group_policy" "developer_policy" {
         ]
       },
       {
-        Sid      = "EC2Access"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "EC2Access"
+        Effect = "Allow"
+        Action = [
           "ec2:DescribeInstances",
           "ec2:DescribeSecurityGroups",
           "ec2:DescribeSubnets",
@@ -154,9 +154,9 @@ resource "aws_iam_group_policy" "developer_policy" {
         Resource = "*"
       },
       {
-        Sid      = "RDSAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "RDSAccess"
+        Effect = "Allow"
+        Action = [
           "rds:DescribeDBInstances",
           "rds:DescribeDBClusters",
           "rds-db:connect"
@@ -164,9 +164,9 @@ resource "aws_iam_group_policy" "developer_policy" {
         Resource = "*"
       },
       {
-        Sid      = "CloudWatchAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "CloudWatchAccess"
+        Effect = "Allow"
+        Action = [
           "cloudwatch:GetMetricStatistics",
           "cloudwatch:ListMetrics",
           "cloudwatch:GetDashboard",
@@ -177,9 +177,9 @@ resource "aws_iam_group_policy" "developer_policy" {
         Resource = "*"
       },
       {
-        Sid      = "LambdaReadAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "LambdaReadAccess"
+        Effect = "Allow"
+        Action = [
           "lambda:ListFunctions",
           "lambda:GetFunction",
           "lambda:GetFunctionConfiguration",
@@ -202,9 +202,9 @@ resource "aws_iam_group_policy" "devops_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "TerraformStateAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "TerraformStateAccess"
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:ListBucket",
@@ -219,33 +219,33 @@ resource "aws_iam_group_policy" "devops_policy" {
         ]
       },
       {
-        Sid      = "EC2FullAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "EC2FullAccess"
+        Effect = "Allow"
+        Action = [
           "ec2:*"
         ]
         Resource = "*"
       },
       {
-        Sid      = "RDSFullAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "RDSFullAccess"
+        Effect = "Allow"
+        Action = [
           "rds:*"
         ]
         Resource = "*"
       },
       {
-        Sid      = "S3FullAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "S3FullAccess"
+        Effect = "Allow"
+        Action = [
           "s3:*"
         ]
         Resource = "*"
       },
       {
-        Sid      = "VPCAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "VPCAccess"
+        Effect = "Allow"
+        Action = [
           "ec2:*",
           "elasticloadbalancing:*",
           "autoscaling:*"
@@ -253,17 +253,17 @@ resource "aws_iam_group_policy" "devops_policy" {
         Resource = "*"
       },
       {
-        Sid      = "CloudFormationAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "CloudFormationAccess"
+        Effect = "Allow"
+        Action = [
           "cloudformation:*"
         ]
         Resource = "*"
       },
       {
-        Sid      = "IAMAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "IAMAccess"
+        Effect = "Allow"
+        Action = [
           "iam:Get*",
           "iam:List*",
           "iam:CreateRole",
@@ -289,18 +289,18 @@ resource "aws_iam_group_policy" "operations_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "CloudWatchFullAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "CloudWatchFullAccess"
+        Effect = "Allow"
+        Action = [
           "cloudwatch:*",
           "logs:*"
         ]
         Resource = "*"
       },
       {
-        Sid      = "EC2Monitoring"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "EC2Monitoring"
+        Effect = "Allow"
+        Action = [
           "ec2:DescribeInstances",
           "ec2:DescribeSecurityGroups",
           "ec2:DescribeNetworkInterfaces",
@@ -309,9 +309,9 @@ resource "aws_iam_group_policy" "operations_policy" {
         Resource = "*"
       },
       {
-        Sid      = "RDSMonitoring"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "RDSMonitoring"
+        Effect = "Allow"
+        Action = [
           "rds:DescribeDBInstances",
           "rds:DescribeDBClusters",
           "rds:DescribeEvents",
@@ -320,9 +320,9 @@ resource "aws_iam_group_policy" "operations_policy" {
         Resource = "*"
       },
       {
-        Sid      = "SystemsManagerAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "SystemsManagerAccess"
+        Effect = "Allow"
+        Action = [
           "ssm:GetParameter",
           "ssm:GetParameters",
           "ssm:GetParametersByPath",
@@ -331,9 +331,9 @@ resource "aws_iam_group_policy" "operations_policy" {
         Resource = "arn:aws:ssm:*:*:parameter/cloud-learning/*"
       },
       {
-        Sid      = "SNSAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "SNSAccess"
+        Effect = "Allow"
+        Action = [
           "sns:ListTopics",
           "sns:ListSubscriptions",
           "sns:GetTopicAttributes"
@@ -410,9 +410,9 @@ resource "aws_iam_user_policy" "tts_service_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "S3Access"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "S3Access"
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject"
@@ -420,9 +420,9 @@ resource "aws_iam_user_policy" "tts_service_policy" {
         Resource = "arn:aws:s3:::cloud-learning-tts-*/*"
       },
       {
-        Sid      = "KafkaPublish"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "KafkaPublish"
+        Effect = "Allow"
+        Action = [
           "kafka:*"
         ]
         Resource = "*"
@@ -439,9 +439,9 @@ resource "aws_iam_user_policy" "stt_service_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "S3Access"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "S3Access"
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject"
@@ -449,17 +449,17 @@ resource "aws_iam_user_policy" "stt_service_policy" {
         Resource = "arn:aws:s3:::cloud-learning-stt-*/*"
       },
       {
-        Sid      = "RDSAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "RDSAccess"
+        Effect = "Allow"
+        Action = [
           "rds-db:connect"
         ]
         Resource = "*"
       },
       {
-        Sid      = "KafkaPublish"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "KafkaPublish"
+        Effect = "Allow"
+        Action = [
           "kafka:*"
         ]
         Resource = "*"
@@ -476,9 +476,9 @@ resource "aws_iam_user_policy" "chat_service_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "S3Access"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "S3Access"
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject"
@@ -486,17 +486,17 @@ resource "aws_iam_user_policy" "chat_service_policy" {
         Resource = "arn:aws:s3:::cloud-learning-chat-*/*"
       },
       {
-        Sid      = "RDSAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "RDSAccess"
+        Effect = "Allow"
+        Action = [
           "rds-db:connect"
         ]
         Resource = "*"
       },
       {
-        Sid      = "KafkaPublish"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "KafkaPublish"
+        Effect = "Allow"
+        Action = [
           "kafka:*"
         ]
         Resource = "*"
@@ -513,9 +513,9 @@ resource "aws_iam_user_policy" "document_reader_service_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "S3Access"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "S3Access"
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject",
@@ -527,17 +527,17 @@ resource "aws_iam_user_policy" "document_reader_service_policy" {
         ]
       },
       {
-        Sid      = "RDSAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "RDSAccess"
+        Effect = "Allow"
+        Action = [
           "rds-db:connect"
         ]
         Resource = "*"
       },
       {
-        Sid      = "KafkaPublish"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "KafkaPublish"
+        Effect = "Allow"
+        Action = [
           "kafka:*"
         ]
         Resource = "*"
@@ -554,9 +554,9 @@ resource "aws_iam_user_policy" "quiz_service_policy" {
     Version = "2012-10-17"
     Statement = [
       {
-        Sid      = "S3Access"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "S3Access"
+        Effect = "Allow"
+        Action = [
           "s3:GetObject",
           "s3:PutObject",
           "s3:DeleteObject"
@@ -564,17 +564,17 @@ resource "aws_iam_user_policy" "quiz_service_policy" {
         Resource = "arn:aws:s3:::cloud-learning-quiz-*/*"
       },
       {
-        Sid      = "RDSAccess"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "RDSAccess"
+        Effect = "Allow"
+        Action = [
           "rds-db:connect"
         ]
         Resource = "*"
       },
       {
-        Sid      = "KafkaPublish"
-        Effect   = "Allow"
-        Action   = [
+        Sid    = "KafkaPublish"
+        Effect = "Allow"
+        Action = [
           "kafka:*"
         ]
         Resource = "*"
@@ -590,13 +590,13 @@ resource "aws_iam_user_policy" "quiz_service_policy" {
 resource "aws_iam_account_password_policy" "strict" {
   minimum_password_length        = 14
   require_lowercase_characters   = true
-  require_numbers               = true
-  require_uppercase_characters  = true
-  require_symbols               = true
+  require_numbers                = true
+  require_uppercase_characters   = true
+  require_symbols                = true
   allow_users_to_change_password = true
-  max_password_age              = 90
-  password_reuse_prevention     = 24
-  hard_expiry                   = false
+  max_password_age               = 90
+  password_reuse_prevention      = 24
+  hard_expiry                    = false
 
   depends_on = [aws_iam_user.admin_user]
 }
@@ -608,7 +608,7 @@ resource "aws_iam_account_password_policy" "strict" {
 # Virtual MFA device for admin user
 resource "aws_iam_virtual_mfa_device" "admin_mfa" {
   virtual_mfa_device_name = "admin-mfa-device"
-  depends_on = [aws_iam_user.admin_user]
+  depends_on              = [aws_iam_user.admin_user]
 }
 
 # Note: Actual MFA activation requires manual CLI commands:

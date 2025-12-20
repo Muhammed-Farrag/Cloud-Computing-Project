@@ -6,8 +6,8 @@
 
 # Security Group for ALB
 resource "aws_security_group" "alb_sg" {
-  name        = "alb-sg"
-  vpc_id      = aws_vpc.main.id
+  name   = "alb-sg"
+  vpc_id = aws_vpc.main.id
 
   # Allow Public HTTP
   ingress {
@@ -52,7 +52,7 @@ resource "aws_lb_target_group" "app_tg" {
   port     = 80
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
-  
+
   health_check {
     healthy_threshold   = 2
     unhealthy_threshold = 2
@@ -76,7 +76,7 @@ resource "aws_lb_target_group" "tts_tg" {
   port     = 8001
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
-  
+
   health_check {
     healthy_threshold   = 2
     unhealthy_threshold = 2
@@ -97,7 +97,7 @@ resource "aws_lb_target_group" "stt_tg" {
   port     = 8002
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
-  
+
   health_check {
     healthy_threshold   = 2
     unhealthy_threshold = 2
@@ -118,7 +118,7 @@ resource "aws_lb_target_group" "chat_tg" {
   port     = 8003
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
-  
+
   health_check {
     healthy_threshold   = 2
     unhealthy_threshold = 2
@@ -139,7 +139,7 @@ resource "aws_lb_target_group" "document_reader_tg" {
   port     = 8004
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
-  
+
   health_check {
     healthy_threshold   = 2
     unhealthy_threshold = 2
@@ -160,7 +160,7 @@ resource "aws_lb_target_group" "quiz_tg" {
   port     = 8005
   protocol = "HTTP"
   vpc_id   = aws_vpc.main.id
-  
+
   health_check {
     healthy_threshold   = 2
     unhealthy_threshold = 2
